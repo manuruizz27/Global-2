@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hypothesis Testing Digital Tool (C8 & C9)</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <header>
+        <h1>Hypothesis Testing Dashboard</h1>
+        <p class="subtitle">Global Economics - Grade 11 | Evidence 4</p>
+        <div class="deployment-link">
+            <strong>Live Deployment:</strong> 
+            <a href="https://your-username.github.io/your-repo-name/" target="_blank">View Live GitHub Pages Site</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="tab-container">
+            <button class="tab-btn active" onclick="switchTab('manual-mode')">Manual Parameters Mode (C8)</button>
+            <button class="tab-btn" onclick="switchTab('csv-mode')">CSV Auto-Analysis Mode (C9)</button>
+        </div>
+
+        <section id="manual-mode" class="tab-content active-content">
+            <div class="grid-layout">
+                <div class="card panel-controls">
+                    <h2>Manual Entry Configuration</h2>
+                    
+                    <div class="control-group">
+                        <label for="test-type">Analysis Base Type</label>
+                        <select id="test-type" onchange="toggleManualInputModes()">
+                            <option value="mean">Means-Based Z-Test</option>
+                            <option value="proportion">Proportions-Based Z-Test</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="tail-direction">Hypothesis Test Direction</label>
+                        <select id="tail-direction" onchange="calculateManualTest()">
+                            <option value="two-tailed">Two-Tailed (H₁: μ ≠ μ₀ or p ≠ p₀)</option>
+                            <option value="right-tailed">Right-Tailed (H₁: μ > μ₀ or p > p₀)</option>
+                            <option value="left-tailed">Left-Tailed (H₁: μ < μ₀ or p < p₀)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Significance Level (α)</label>
+                        <div class="dual-input">
+                            <input type="range" id="alpha-slider" min="0.01" max="0.10" step="0.01" value="0.05">
+                            <input type="number" id="alpha-num" min="0.01" max="0.10" step="0.01" value="0.05">
+                        </div>
+                    </div>
+
+                    <div id="mean-inputs">
+                        <div class="control-group">
+                            <label>Null Benchmark Mean (μ₀)</label>
+                            <div class="dual-input">
+                                <input type="range" id="mu0-slider" min="0" max="200" step="1" value="100">
+                                <input type="number" id="mu0-num" value="100">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label>Sample Mean (x̄)</label>
+                            <div class="dual-input">
+                                <input type="range" id="xbar-slider" min="0" max="200" step="1" value="105">
+                                <input type="number" id="xbar-num" value="105">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label>Standard Deviation (σ)</label>
+                            <div class="dual-input">
+                                <input type="range" id="sigma-slider" min="1" max="50" step="0.5" value="15">
+                                <input type="number" id="sigma-num" value="15">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label>Sample Size (n)</label>
+                            <div class="dual-input">
+                                <input type="range" id="n-mean-slider" min="5" max="500" step="1" value="50">
+                                <input type="number" id="n-mean-num" value="50">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="proportion-inputs" class="hidden">
+                        <div class="control-group">
+                            <label>Benchmark Proportion (p₀)</label>
+                            <div class="dual-input">
+                                <input type="range" id="p0-slider" min="0.01" max="0.99" step="0.01" value="0.50">
+                                <input type="number" id="p0-num" value="0.50">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label>Sample Proportion (p̂)</label>
+                            <div class="dual-input">
+                                <input type="range" id="phat-slider" min="0.01" max="0.99" step="0.01" value="0.55">
+                                <input type="number" id="phat-num" value="0.55">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label>Sample Size (n)</label>
+                            <div class="dual-input">
+                                <input type="range" id="n-prop-slider" min="10" max="1000" step="5" value="100">
+                                <input type="number" id="n-prop-num" value="100">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card visual-outputs">
+                    <h2>Statistical Engine Outputs</h2>
+                    <div class="metrics-grid">
+                        <div class="metric-box"><h5>Observed Score (z)</h5><p id="out-z">0.000</p></div>
+                        <div class="metric-box"><h5>Calculated p-Value</h5><p id="out-p">0.0000</p></div>
+                        <div class="metric-box"><h5>Critical Value(s)</h5><p id="out-crit">±1.96</p></div>
+                    </div>
+                    <div class="decision-box" id="out-decision-box">
+                        <h3 id="out-decision">Decision Loading...</h3>
+                        <p id="out-conclusion">Conclusion statement loading...</p>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="manualNormalChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="csv-mode" class="tab-content">
+            <div class="grid-layout">
+                <div class="card panel-controls">
+                    <h2>Structured File Dataset Upload</h2>
+                    <p class="info-txt">Accepts either Mean-based metrics columns or Boolean success vectors mapped to Group ID headers.</p>
+                    
+                    <div class="control-group">
+                        <label for="csv-file">Select Target Matrix Data (.csv)</label>
+                        <input type="fire" type="file" id="csv-file" accept=".csv" onchange="processCSVUpload()">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="csv-tail-direction">Alternative Directionality</label>
+                        <select id="csv-tail-direction" onchange="runCSVHypothesisTest()" disabled>
+                            <option value="two-tailed">Two-Tailed (H₁: Group A ≠ Group B)</option>
+                            <option value="right-tailed">Right-Tailed (H₁: Group A > Group B)</option>
+                            <option value="left-tailed">Left-Tailed (H₁: Group A < Group B)</option>
+                        </select>
+                    </div>
+
+                    <div id="csv-mapping-controls" class="hidden">
+                        <div class="control-group">
+                            <label for="csv-group-col">Primary Group Vector Column</label>
+                            <select id="csv-group-col" onchange="remapCSVColumns()"></select>
+                        </div>
+                        <div class="control-group">
+                            <label for="csv-data-col">Observed Metric/Value Column</label>
+                            <select id="csv-data-col" onchange="remapCSVColumns()"></select>
+                        </div>
+                        <div class="control-group">
+                            <label for="csv-benchmark-group">Benchmark Group ($H_0$ Reference)</label>
+                            <select id="csv-benchmark-group" onchange="runCSVHypothesisTest()"></select>
+                        </div>
+                        <div class="control-group">
+                            <label for="csv-test-group">Experimental Comparison Group</label>
+                            <select id="csv-test-group" onchange="runCSVHypothesisTest()"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card visual-outputs">
+                    <h2>Aggregated Profiles & Processing Results</h2>
+                    <div id="csv-error-msg" class="error-msg hidden"></div>
+                    
+                    <div id="csv-results-display" class="hidden">
+                        <table class="data-summary-table">
+                            <thead>
+                                <tr>
+                                    <th>Identified Cohort Group Label</th>
+                                    <th>Sample Elements (n)</th>
+                                    <th>Computed Mean / Rate</th>
+                                    <th>Variance Profile (s)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="csv-table-body"></tbody>
+                        </table>
+
+                        <div class="metrics-grid" style="margin-top: 1.5rem;">
+                            <div class="metric-box"><h5>Calculated z-Score</h5><p id="csv-out-z">0.00</p></div>
+                            <div class="metric-box"><h5>Calculated p-Value</h5><p id="csv-out-p">0.0000</p></div>
+                        </div>
+
+                        <div class="decision-box" id="csv-out-decision-box">
+                            <h3 id="csv-out-decision">Decision Pending</h3>
+                            <p id="csv-out-conclusion">Upload a valid data profile framework template.</p>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <canvas id="csvNormalChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
